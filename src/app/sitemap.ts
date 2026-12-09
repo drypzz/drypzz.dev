@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://drypzz.dev";
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://drypzz.me";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

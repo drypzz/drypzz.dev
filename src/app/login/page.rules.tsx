@@ -29,9 +29,46 @@ const EMPTY_DISCORD: DiscordProfile = {
   guildBadge: "",
 };
 
+const getCachedDiscordProfile = (email?: string | null): DiscordProfile => {
+  if (typeof window === "undefined") return EMPTY_DISCORD;
+
+  try {
+    const raw = localStorage.getItem("admin_session");
+    if (!raw) return EMPTY_DISCORD;
+
+    const cached = JSON.parse(raw);
+    if (email && cached.email && cached.email !== email) {
+      return EMPTY_DISCORD;
+    }
+
+    return {
+      avatar: cached.avatar || "",
+      banner: cached.banner || "",
+      guildTag: cached.guildTag || "",
+      guildBadge: cached.guildBadge || "",
+    };
+  } catch {
+    return EMPTY_DISCORD;
+  }
+};
+
+const extractOAuthAccessToken = (credential?: UserCredential | null): string | undefined => {
+  if (!credential) return undefined;
+
+  const oauthCredential = OAuthProvider.credentialFromResult(credential);
+  if (oauthCredential?.accessToken) return oauthCredential.accessToken;
+
+  const internalResponse = (
+    credential as unknown as { _tokenResponse?: { oauthAccessToken?: string } }
+  )?._tokenResponse;
+
+  return internalResponse?.oauthAccessToken;
+};
+
 const useLogin = () => {
   const router = useRouter();
   const successProcessed = useRef(false);
+  const popupInProgress = useRef(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -59,18 +96,19 @@ const useLogin = () => {
       if (data.banner) {
         const format = data.banner.startsWith("a_") ? "gif" : "png";
         profile.banner = `https://cdn.discordapp.com/banners/${data.id}/${data.banner}.${format}?size=1024`;
-      } else if (data.accent_color) {
+      } else if (typeof data.accent_color === "number") {
         profile.banner = `#${data.accent_color.toString(16).padStart(6, "0")}`;
       }
 
-      if (data.clan) {
-        if (data.clan.tag) profile.guildTag = data.clan.tag;
-        if (data.clan.badge && data.clan.identity_guild_id) {
-          profile.guildBadge = `https://cdn.discordapp.com/clan-badges/${data.clan.identity_guild_id}/${data.clan.badge}.png`;
+      const guild = data.primary_guild || data.clan;
+      if (guild) {
+        if (guild.tag) profile.guildTag = guild.tag;
+        if (guild.badge && guild.identity_guild_id) {
+          profile.guildBadge = `https://cdn.discordapp.com/clan-badges/${guild.identity_guild_id}/${guild.badge}.png`;
         }
       }
     } catch {
-      // Discord enrichment is cosmetic; never block the login for it.
+      // Enriquecimento visual do Discord não deve bloquear o login.
     }
 
     return profile;
@@ -107,13 +145,10 @@ const useLogin = () => {
 
         setStatus("Carregando perfil");
 
-        const oauthCredential = credential
-          ? OAuthProvider.credentialFromResult(credential)
-          : null;
-
-        const discordProfile = oauthCredential?.accessToken
-          ? await fetchDiscordProfile(oauthCredential.accessToken)
-          : EMPTY_DISCORD;
+        const accessToken = extractOAuthAccessToken(credential);
+        const discordProfile = accessToken
+          ? await fetchDiscordProfile(accessToken)
+          : getCachedDiscordProfile(user.email);
 
         let avatar = discordProfile.avatar || user.photoURL || "/me.jpg";
         if (!discordProfile.avatar && avatar.includes("/a_")) {
@@ -177,10 +212,11 @@ const useLogin = () => {
   const handleDiscordLogin = async () => {
     setLoading(true);
     setStatus("Conectando ao Discord");
+    popupInProgress.current = true;
 
     const provider = new OAuthProvider("oidc.discord");
-    provider.addScope("email");
     provider.addScope("identify");
+    provider.addScope("email");
 
     try {
       const result = await signInWithPopup(auth, provider);
@@ -196,6 +232,8 @@ const useLogin = () => {
 
       setStatus("");
       setLoading(false);
+    } finally {
+      popupInProgress.current = false;
     }
   };
 
@@ -209,6 +247,9 @@ const useLogin = () => {
         setChecking(false);
         return;
       }
+
+      // Evita antecipar o fluxo enquanto o signInWithPopup ainda está obtendo o credential.
+      if (popupInProgress.current) return;
 
       void processUserAndRedirect(user);
     });

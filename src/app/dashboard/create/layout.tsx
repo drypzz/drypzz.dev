@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://drypzz.dev";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://drypzz.me";
 
 export const metadata: Metadata = {
     metadataBase: new URL(siteUrl),
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
         siteName: "DRYPZZ System",
         url: `${siteUrl}/dashboard/create`,
         images: [{
-            url: "/og.jpeg",
+            url: "/og.jpg",
             width: 1200,
             height: 630,
             alt: "Create New Project",

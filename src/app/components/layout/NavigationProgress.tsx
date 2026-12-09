@@ -7,9 +7,9 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 /**
  * Navigation activity bar.
  *
- * It starts on a real internal link click (before Next.js resolves the RSC
- * payload) and completes when the new pathname is committed. Unlike a fake
- * spinner, the end state is driven by the router, so it cannot get stuck.
+ * Starts only when navigating to a different pathname (ignoring same-page
+ * hash anchors like #about, query params, and modal history states) and
+ * completes once Next.js commits the new pathname.
  */
 const NavigationProgress = () => {
   const pathname = usePathname();
@@ -17,8 +17,11 @@ const NavigationProgress = () => {
 
   const [active, setActive] = useState(false);
   const [value, setValue] = useState(0);
+
   const timers = useRef<number[]>([]);
+  const isNavigating = useRef(false);
   const startedFrom = useRef<string | null>(null);
+  const currentPathname = useRef(pathname);
   const finishRef = useRef<() => void>(() => undefined);
 
   const clearTimers = useCallback(() => {
@@ -26,25 +29,11 @@ const NavigationProgress = () => {
     timers.current = [];
   }, []);
 
-  const start = useCallback(() => {
-    clearTimers();
-    startedFrom.current = window.location.pathname;
-    setValue(10);
-    setActive(true);
-
-    [180, 420, 760, 1120].forEach((delay, index) => {
-      timers.current.push(
-        window.setTimeout(() => {
-          // Ease towards 90% while the router works, never past it.
-          setValue(28 + index * 18);
-        }, delay)
-      );
-    });
-  }, [clearTimers]);
-
   const complete = useCallback(() => {
-    if (!active) return;
+    if (!isNavigating.current) return;
 
+    isNavigating.current = false;
+    startedFrom.current = null;
     clearTimers();
     setValue(100);
 
@@ -54,13 +43,40 @@ const NavigationProgress = () => {
         setValue(0);
       }, 340)
     );
-  }, [active, clearTimers]);
+  }, [clearTimers]);
+
+  const start = useCallback(
+    (fromPath: string) => {
+      clearTimers();
+      isNavigating.current = true;
+      startedFrom.current = fromPath;
+      setValue(12);
+      setActive(true);
+
+      [180, 420, 760, 1120].forEach((delay, index) => {
+        timers.current.push(
+          window.setTimeout(() => {
+            // Ease towards 82% while the router works, never past it.
+            setValue(28 + index * 18);
+          }, delay)
+        );
+      });
+
+      // Failsafe: never leave the bar stuck if a route transition is aborted.
+      timers.current.push(
+        window.setTimeout(() => {
+          finishRef.current();
+        }, 8000)
+      );
+    },
+    [clearTimers]
+  );
 
   useEffect(() => {
     finishRef.current = complete;
   }, [complete]);
 
-  // Start on internal navigations.
+  // Listen to real route navigations only.
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       if (
@@ -90,15 +106,26 @@ const NavigationProgress = () => {
         return;
       }
 
-      if (url.pathname === window.location.pathname && url.search === window.location.search) {
-        // Same route (hash anchors, for example): no navigation to report.
+      // Ignore same-route navigations (hash links like /#about or modal query params).
+      if (url.pathname === window.location.pathname) {
         return;
       }
 
-      start();
+      start(window.location.pathname);
     };
 
-    const onPopState = () => start();
+    const onPopState = () => {
+      const nextPathname = window.location.pathname;
+
+      // Browser already updated window.location on popstate.
+      // If the pathname did not change, it was a hash anchor (#about) or a
+      // modal history state — not a page navigation.
+      if (nextPathname === currentPathname.current) {
+        return;
+      }
+
+      start(currentPathname.current);
+    };
 
     document.addEventListener("click", onClick, { capture: true });
     window.addEventListener("popstate", onPopState);
@@ -110,12 +137,14 @@ const NavigationProgress = () => {
     };
   }, [clearTimers, start]);
 
-  // Finish when the router commits the next URL.
+  // Complete when Next.js commits the new pathname.
   useEffect(() => {
-    if (startedFrom.current === null) return;
-    if (startedFrom.current === pathname) return;
+    const previousPathname = currentPathname.current;
+    currentPathname.current = pathname;
 
-    startedFrom.current = null;
+    if (!isNavigating.current || startedFrom.current === null) return;
+    if (previousPathname === pathname && startedFrom.current === pathname) return;
+
     finishRef.current();
   }, [pathname]);
 

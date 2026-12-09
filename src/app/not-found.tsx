@@ -40,7 +40,7 @@ export default function NotFound() {
         </div>
 
         <p className="mt-14 font-mono text-[9px] uppercase tracking-[0.24em] text-muted/40">
-          drypzz.dev
+          drypzz.me
         </p>
       </div>
     </div>

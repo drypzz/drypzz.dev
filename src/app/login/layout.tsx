@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://drypzz.dev";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://drypzz.me";
 
 export const metadata: Metadata = {
     metadataBase: new URL(siteUrl),
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
         type: "website",
         url: `${siteUrl}/login`,
         images: [{
-            url: "/og.jpeg",
+            url: "/og.jpg",
             width: 1200,
             height: 630,
             alt: "Tela de Login DRYPZZ",
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
         card: "summary",
         title: "Admin Login",
         description: "Área restrita.",
-        images: ["/og.jpeg"],
+        images: ["/og.jpg"],
     },
 };
 

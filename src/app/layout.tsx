@@ -7,6 +7,7 @@ import "./globals.css";
 
 import ClientLayout from "./components/layout/ClientLayout";
 import BootLoader from "./components/layout/BootLoader";
+import GridSnake from "./components/layout/GridSnake";
 import { ThemeProvider } from "./components/providers/ThemeProvider";
 
 const inter = Inter({
@@ -21,7 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://drypzz.dev";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://drypzz.me";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Gustavo Palmeira — Desenvolvedor Full-Stack",
     description: "Desenvolvedor Full-Stack & Especialista Bitrix24.",
-    images: [{ url: "/og.jpeg", width: 1200, height: 630, alt: "Gustavo Palmeira " }],
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Gustavo Palmeira" }],
   },
   openGraph: {
     title: "Gustavo Palmeira — Desenvolvedor Full-Stack",
@@ -73,7 +74,7 @@ export const metadata: Metadata = {
     siteName: "Drypzz Portfolio",
     type: "website",
     url: siteUrl,
-    images: [{ url: "/og.jpeg", width: 1200, height: 630, alt: "Gustavo Palmeira " }],
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Gustavo Palmeira" }],
     countryName: "Brazil",
     locale: "pt_BR",
   },
@@ -111,7 +112,10 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-page font-sans text-fg antialiased" suppressHydrationWarning>
+      <body
+        className="relative min-h-screen bg-page font-sans text-fg antialiased"
+        suppressHydrationWarning
+      >
         <Script id="theme-init" strategy="beforeInteractive">
           {`(function(){try{var k='drypzz-theme',v=['default','dark','light','natal','ocean'],s=localStorage.getItem(k),n=new Date(),t=v.indexOf(s)>-1?s:(n.getMonth()===11&&n.getDate()<=26?'natal':'default');document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t==='light'?'light':'dark';}catch(e){}})();
 // Last-resort release: even if the JS bundle fails, the boot overlay never
@@ -125,9 +129,14 @@ setTimeout(function(){var el=document.getElementById('boot-loader');if(el){el.st
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
         />
+
+        <GridSnake />
+
         <ThemeProvider>
           <BootLoader />
-          <ClientLayout>{children}</ClientLayout>
+          <div className="relative z-10">
+            <ClientLayout>{children}</ClientLayout>
+          </div>
         </ThemeProvider>
       </body>
     </html>
