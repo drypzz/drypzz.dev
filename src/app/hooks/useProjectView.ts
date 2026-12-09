@@ -4,7 +4,7 @@ import { db } from "@/app/database/config";
 
 export const useProjectView = () => {
     const incrementView = async (projectId: string) => {
-        if (!projectId) return;
+        if (!projectId || !process.env.NEXT_PUBLIC_DATABASE_URL) return;
         try {
             const projectRef = ref(db, `projects/${projectId}/views`);
             await runTransaction(projectRef, (currentViews) => {

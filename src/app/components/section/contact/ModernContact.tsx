@@ -1,192 +1,307 @@
 "use client";
 
-import React, { useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FaPaperPlane, FaCheckCircle, FaUser, FaEnvelope, FaCommentAlt } from "react-icons/fa";
-import { showNotify } from "@/app/utils/notify";
+import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  FiArrowUpRight,
+  FiCheck,
+  FiGithub,
+  FiInstagram,
+  FiLinkedin,
+  FiSend,
+} from "react-icons/fi";
 
 import { sendContactEmail } from "@/app/actions/contact";
+import { showNotify } from "@/app/utils/notify";
+
+import SectionHeader from "../../ui/SectionHeader";
+
+type FormStatus = "idle" | "submitting" | "success";
+
+const SOCIALS = [
+  { name: "GitHub", handle: "@drypzz", url: "https://github.com/drypzz", icon: <FiGithub size={15} /> },
+  {
+    name: "LinkedIn",
+    handle: "in/gustavoaap",
+    url: "https://www.linkedin.com/in/gustavoaap/",
+    icon: <FiLinkedin size={15} />,
+  },
+  {
+    name: "Instagram",
+    handle: "@_gustavoaap",
+    url: "https://www.instagram.com/_gustavoaap",
+    icon: <FiInstagram size={15} />,
+  },
+];
 
 const ModernContact = () => {
-    const [formData, setFormData] = useState({
-        name: "",
-        email: "",
-        message: ""
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    message: "",
+    website: "",
+  });
+  const [status, setStatus] = useState<FormStatus>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const isSubmitting = status === "submitting";
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData((current) => ({ ...current, [event.target.name]: event.target.value }));
+    if (errorMessage) setErrorMessage("");
+  };
+
+  const validate = () => {
+    if (formData.name.trim().length < 2) return "Informe seu nome.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) return "Informe um e-mail válido.";
+    if (formData.message.trim().length < 10) return "Escreva pelo menos 10 caracteres.";
+    return "";
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (formData.website) {
+      setStatus("success");
+      return;
+    }
+
+    const validationError = validate();
+    if (validationError) {
+      setErrorMessage(validationError);
+      return;
+    }
+
+    setStatus("submitting");
+    setErrorMessage("");
+
+    const result = await sendContactEmail({
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      message: formData.message.trim(),
     });
 
-    const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
-    const formRef = useRef<HTMLFormElement>(null);
+    if (result.success) {
+      setStatus("success");
+      setFormData({ name: "", email: "", message: "", website: "" });
+    } else {
+      setStatus("idle");
+      const message = result.error || "Falha ao enviar. Tente novamente.";
+      setErrorMessage(message);
+      showNotify("error", message);
+    }
+  };
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
-    };
+  return (
+    <section id="contact" className="section-pad relative">
+      <div className="container-page">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            <SectionHeader
+              index="04"
+              label="Contato"
+              title={
+                <>
+                  Vamos
+                  <br />
+                  <span className="text-muted">conversar.</span>
+                </>
+              }
+            />
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-
-        if (!formData.name || !formData.email || !formData.message) {
-            showNotify("error", "Por favor, preencha todos os campos.");
-            return;
-        }
-
-        setStatus("submitting");
-
-        const result = await sendContactEmail(formData);
-
-        if (result.success) {
-            setStatus("success");
-            setFormData({ name: "", email: "", message: "" });
-            if (formRef.current) formRef.current.reset();
-
-            setTimeout(() => {
-                setStatus("idle");
-            }, 5000);
-        } else {
-            setStatus("idle");
-            showNotify("error", result.error || "Falha ao enviar mensagem. Tente novamente.");
-        }
-    };
-
-    return (
-        <section id="contact" className="relative py-24 md:py-32 overflow-hidden">
-            <div className="absolute inset-0 pointer-events-none hidden md:block">
-                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-electric-violet/10 blur-[100px] rounded-full" />
+            <div className="mt-7 inline-flex items-center gap-2 rounded-full border border-fg/15 px-3 py-1.5">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
+              </span>
+              <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-fg/80">
+                Respondo em até 24h
+              </span>
             </div>
 
-            <div className="w-full max-w-[800px] mx-auto px-6 relative z-10">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-16"
+            <div className="mt-10 border-t border-fg/10">
+              {SOCIALS.map((social) => (
+                <a
+                  key={social.name}
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between border-b border-fg/10 py-4"
                 >
-                    <span className="font-mono text-neon-cyan text-sm tracking-widest uppercase mb-4 block">
-                        // Get In Touch
+                  <span className="flex items-center gap-3 text-sm text-fg">
+                    <span className="text-muted transition-colors group-hover:text-fg">
+                      {social.icon}
                     </span>
-                    <h2 className="text-4xl md:text-5xl font-bold text-white font-sans mb-6">
-                        Curtiu? Entre em <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-electric-violet">contato</span>
-                    </h2>
-                    <p className="text-gray-400 font-sans text-lg max-w-xl mx-auto leading-relaxed">
-                        Estou sempre aberto a críticas, projetos e conversas interessantes. Sinta-se à vontade para me enviar uma mensagem!
-                    </p>
-                </motion.div>
-
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    className="bg-white/[0.02] border border-white/5 backdrop-blur-xl p-8 md:p-12 rounded-[2rem] shadow-2xl relative overflow-hidden"
-                >
-                    <AnimatePresence mode="wait">
-                        {status === "success" ? (
-                            <motion.div
-                                key="success"
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                className="flex flex-col items-center justify-center py-12 text-center"
-                            >
-                                <div className="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mb-6 border border-green-500/20">
-                                    <FaCheckCircle className="text-green-500 text-4xl" />
-                                </div>
-                                <h3 className="text-2xl font-bold text-white font-sans mb-2">Mensagem Enviada!</h3>
-                                <p className="text-gray-400 font-mono text-sm mb-6">Obrigado pelo contato. Responderei assim que possível.</p>
-
-                                <button
-                                    onClick={() => setStatus("idle")}
-                                    className="text-xs font-mono text-gray-500 hover:text-white underline"
-                                >
-                                    Enviar nova mensagem
-                                </button>
-                            </motion.div>
-                        ) : (
-                            <motion.form
-                                ref={formRef}
-                                key="form"
-                                onSubmit={handleSubmit}
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                className="flex flex-col gap-8"
-                            >
-                                <div className="group relative">
-                                    <div className="absolute left-0 bottom-4 text-gray-500 group-focus-within:text-electric-violet transition-colors">
-                                        <FaUser />
-                                    </div>
-                                    <input
-                                        type="text"
-                                        name="name"
-                                        value={formData.name}
-                                        onChange={handleChange}
-                                        className="block w-full py-4 pl-8 pr-0 text-white bg-transparent border-0 border-b border-white/10 appearance-none focus:outline-none focus:ring-0 focus:border-electric-violet peer font-sans text-lg placeholder-transparent transition-colors"
-                                        placeholder="Seu Nome"
-                                        disabled={status === "submitting"}
-                                    />
-                                    <label className="absolute text-sm text-gray-500 duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-8 peer-focus:text-electric-violet peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:left-8 peer-focus:scale-75 peer-focus:-translate-y-6">
-                                        Seu Nome
-                                    </label>
-                                </div>
-
-                                <div className="group relative">
-                                    <div className="absolute left-0 bottom-4 text-gray-500 group-focus-within:text-electric-violet transition-colors">
-                                        <FaEnvelope />
-                                    </div>
-                                    <input
-                                        type="email"
-                                        name="email"
-                                        value={formData.email}
-                                        onChange={handleChange}
-                                        className="block w-full py-4 pl-8 pr-0 text-white bg-transparent border-0 border-b border-white/10 appearance-none focus:outline-none focus:ring-0 focus:border-electric-violet peer font-sans text-lg placeholder-transparent transition-colors"
-                                        placeholder="Seu Email"
-                                        disabled={status === "submitting"}
-                                    />
-                                    <label className="absolute text-sm text-gray-500 duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-8 peer-focus:text-electric-violet peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:left-8 peer-focus:scale-75 peer-focus:-translate-y-6">
-                                        Seu Email
-                                    </label>
-                                </div>
-
-                                <div className="group relative">
-                                    <div className="absolute left-0 top-4 text-gray-500 group-focus-within:text-electric-violet transition-colors">
-                                        <FaCommentAlt />
-                                    </div>
-                                    <textarea
-                                        name="message"
-                                        value={formData.message}
-                                        onChange={handleChange}
-                                        rows={4}
-                                        className="block w-full py-4 pl-8 pr-0 text-white bg-transparent border-0 border-b border-white/10 appearance-none focus:outline-none focus:ring-0 focus:border-electric-violet peer font-sans text-lg placeholder-transparent resize-none transition-colors"
-                                        placeholder="Como posso ajudar?"
-                                        disabled={status === "submitting"}
-                                    />
-                                    <label className="absolute text-sm text-gray-500 duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-8 peer-focus:text-electric-violet peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:left-8 peer-focus:scale-75 peer-focus:-translate-y-6">
-                                        Mensagem
-                                    </label>
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    disabled={status === "submitting"}
-                                    className="mt-4 w-full py-5 rounded-xl bg-white text-black font-bold font-sans uppercase tracking-widest hover:bg-electric-violet hover:text-white transition-all duration-300 shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:shadow-[0_0_30px_rgba(124,58,237,0.4)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 group"
-                                >
-                                    {status === "submitting" ? (
-                                        <>
-                                            <span className="animate-spin h-5 w-5 border-2 border-black border-t-transparent rounded-full mr-2"></span>
-                                            Enviando...
-                                        </>
-                                    ) : (
-                                        <>
-                                            Enviar Mensagem
-                                            <FaPaperPlane className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                                        </>
-                                    )}
-                                </button>
-                            </motion.form>
-                        )}
-                    </AnimatePresence>
-                </motion.div>
+                    {social.name}
+                  </span>
+                  <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                    {social.handle}
+                    <FiArrowUpRight
+                      size={12}
+                      className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
+                    />
+                  </span>
+                </a>
+              ))}
             </div>
-        </section>
-    );
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7"
+          >
+            <div className="surface p-6 md:p-8">
+              <AnimatePresence mode="wait">
+                {status === "success" ? (
+                  <motion.div
+                    key="success"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="flex min-h-[420px] flex-col items-center justify-center text-center"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    <span className="grid h-14 w-14 place-items-center rounded-full border border-success/30 text-success">
+                      <FiCheck size={22} />
+                    </span>
+                    <h3 className="mt-6 text-xl font-medium tracking-tight text-fg">
+                      Mensagem enviada.
+                    </h3>
+                    <p className="mt-2 text-sm text-muted">Respondo em breve.</p>
+                    <button
+                      type="button"
+                      onClick={() => setStatus("idle")}
+                      className="btn-outline mt-7"
+                    >
+                      Enviar outra
+                    </button>
+                  </motion.div>
+                ) : (
+                  <motion.form
+                    key="form"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    onSubmit={handleSubmit}
+                    className="flex flex-col gap-5"
+                    noValidate
+                  >
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="name" className="field-label">
+                          Nome
+                        </label>
+                        <input
+                          id="name"
+                          name="name"
+                          type="text"
+                          autoComplete="name"
+                          value={formData.name}
+                          onChange={handleChange}
+                          disabled={isSubmitting}
+                          placeholder="Seu nome"
+                          className="field"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="email" className="field-label">
+                          E-mail
+                        </label>
+                        <input
+                          id="email"
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          value={formData.email}
+                          onChange={handleChange}
+                          disabled={isSubmitting}
+                          placeholder="voce@email.com"
+                          className="field"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="field-label">
+                        <label htmlFor="message">Mensagem</label>
+                        <span className="text-[9px] text-muted/50">
+                          {formData.message.length}/1000
+                        </span>
+                      </div>
+                      <textarea
+                        id="message"
+                        name="message"
+                        rows={7}
+                        maxLength={1000}
+                        value={formData.message}
+                        onChange={handleChange}
+                        disabled={isSubmitting}
+                        placeholder="Como posso ajudar?"
+                        className="field resize-none leading-relaxed"
+                      />
+                    </div>
+
+                    <div className="hidden" aria-hidden="true">
+                      <label htmlFor="website">Website</label>
+                      <input
+                        id="website"
+                        name="website"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={formData.website}
+                        onChange={handleChange}
+                      />
+                    </div>
+
+                    {errorMessage && (
+                      <p
+                        role="alert"
+                        className="rounded-xl border border-red-500/20 bg-red-500/[0.05] px-4 py-3 text-xs text-red-400"
+                      >
+                        {errorMessage}
+                      </p>
+                    )}
+
+                    <div className="flex items-center justify-between gap-4 pt-1">
+                      <span className="hidden font-mono text-[9px] uppercase tracking-[0.14em] text-muted/50 sm:block">
+                        Sem spam. Sem newsletters.
+                      </span>
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="btn-solid group w-full sm:w-auto"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-page/30 border-t-page" />
+                            Enviando
+                          </>
+                        ) : (
+                          <>
+                            Enviar mensagem
+                            <FiSend
+                              size={13}
+                              className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                            />
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </motion.form>
+                )}
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default ModernContact;
