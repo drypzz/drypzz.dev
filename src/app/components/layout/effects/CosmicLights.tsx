@@ -1,68 +1,27 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import React from "react";
 
 const CosmicLights = () => {
-    const [performanceMode, setPerformanceMode] = useState('high');
+  return (
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <div
+        className="absolute left-1/2 top-[-24%] h-[520px] w-[900px] max-w-[150vw] -translate-x-1/2 rounded-full blur-[140px]"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgb(var(--accent-rgb) / calc(0.09 * var(--glow-strength))) 0%, transparent 70%)",
+        }}
+      />
 
-    useEffect(() => {
-        const checkPerformance = () => {
-            const isMobile = window.innerWidth < 768;
-            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-            if (isMobile || prefersReducedMotion) {
-                setPerformanceMode('low');
-            }
-        };
-
-        checkPerformance();
-        window.addEventListener("resize", checkPerformance);
-        return () => window.removeEventListener("resize", checkPerformance);
-    }, []);
-
-    const blobStyle = (color: string) => ({
-        background: `radial-gradient(circle, ${color} 0%, transparent 70%)`,
-    });
-
-    if (performanceMode === 'low') {
-        return (
-            <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden opacity-30">
-                <div
-                    className="absolute top-[-5%] left-[-10%] w-[300px] h-[300px]"
-                    style={blobStyle('rgba(138, 43, 226, 0.4)')}
-                />
-                <div
-                    className="absolute bottom-[-5%] right-[-10%] w-[300px] h-[300px]"
-                    style={blobStyle('rgba(0, 255, 255, 0.3)')}
-                />
-            </div>
-        );
-    }
-
-    return (
-        <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-            <motion.div
-                className="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] md:w-[800px] md:h-[800px] opacity-30"
-                style={blobStyle('rgba(138, 43, 226, 0.5)')}
-                animate={{
-                    x: ["0vw", "40vw", "0vw"],
-                    y: ["0vh", "40vh", "0vh"],
-                }}
-                transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-            />
-
-            <motion.div
-                className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] md:w-[800px] md:h-[800px] opacity-30"
-                style={blobStyle('rgba(0, 255, 255, 0.4)')}
-                animate={{
-                    x: ["0vw", "-40vw", "0vw"],
-                    y: ["0vh", "-40vh", "0vh"],
-                }}
-                transition={{ duration: 25, repeat: Infinity, ease: "linear", delay: 2 }}
-            />
-        </div>
-    );
+      <div
+        className="absolute bottom-[-24%] right-[-12%] h-[420px] w-[520px] rounded-full blur-[140px]"
+        style={{
+          background:
+            "radial-gradient(circle at center, rgb(var(--accent-2-rgb) / calc(0.06 * var(--glow-strength))) 0%, transparent 70%)",
+        }}
+      />
+    </div>
+  );
 };
 
 export default CosmicLights;

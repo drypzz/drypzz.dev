@@ -3,7 +3,7 @@ import { SiNextdotjs, SiTypescript, SiTailwindcss, SiFirebase, SiPostgresql, SiS
 import { TbBrandVscode } from "react-icons/tb";
 
 export const TECH_DATA = [
-    { name: "Next.js", icon: SiNextdotjs, category: "Frontend", color: "#ffffff", id: "nextjs" },
+    { name: "Next.js", icon: SiNextdotjs, category: "Frontend", color: "rgb(var(--fg-rgb))", id: "nextjs" },
     { name: "React", icon: FaReact, category: "Frontend", color: "#61DAFB", id: "reactjs" },
     { name: "TypeScript", icon: SiTypescript, category: "Frontend", color: "#3178C6", id: "typescript" },
     { name: "Node.js", icon: FaNodeJs, category: "Backend", color: "#339933", id: "nodejs" },

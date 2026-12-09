@@ -1,70 +1,69 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { ref, onValue } from 'firebase/database';
-import { db } from '@/app/database/config';
+import { useEffect, useState } from "react";
+import { ref, onValue } from "firebase/database";
 
-import { Project } from '@/app/utils/props';
+import { db } from "@/app/database/config";
+import { DEMO_PROJECTS } from "@/app/utils/demoData";
+import type { Project } from "@/app/utils/props";
+
+const hasFirebaseConfig = Boolean(
+  process.env.NEXT_PUBLIC_DATABASE_URL && process.env.NEXT_PUBLIC_PROJECT_ID
+);
+
+const useDemoData = !hasFirebaseConfig && process.env.NODE_ENV !== "production";
 
 const useProjects = () => {
-    const [projects, setProjects] = useState<Project[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<boolean>(false);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [modalImage, setModalImage] = useState({ src: '', alt: '' });
+  useEffect(() => {
+    if (!hasFirebaseConfig) {
+      if (useDemoData) {
+        setProjects(DEMO_PROJECTS);
+      } else {
+        setError(true);
+      }
+      setLoading(false);
+      return;
+    }
 
-    useEffect(() => {
-        const projectsRef = ref(db, 'projects');
+    const projectsRef = ref(db, "projects");
 
-        const unsubscribe = onValue(projectsRef,
-            (snapshot) => {
-                if (snapshot.exists()) {
-                    const data = snapshot.val();
+    const unsubscribe = onValue(
+      projectsRef,
+      (snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.val();
 
-                    const formatted = Object.entries(data).map(([key, value]: [string, any]) => ({
-                        id: key,
-                        ...value,
-                        techs: value.techs || [],
-                        views: value.views || 0
-                    }));
+          const formatted: Project[] = Object.entries(data).map(([key, value]: [string, any]) => ({
+            id: key,
+            ...value,
+            techs: value.techs || [],
+            views: value.views || 0,
+          }));
 
-                    setProjects(formatted);
-                    setError(false);
-                } else {
-                    setProjects([]);
-                    setError(false);
-                }
-                setLoading(false);
-            },
-            (errorObject) => {
-                console.error("The read failed: " + errorObject.name);
-                setLoading(false);
-                setError(true);
-            }
-        );
+          setProjects(formatted);
+          setError(false);
+        } else {
+          setProjects([]);
+          setError(false);
+        }
 
-        return () => unsubscribe();
-    }, []);
+        setLoading(false);
+      },
+      (errorObject) => {
+        console.error("The read failed: " + errorObject.name);
+        setLoading(false);
+        setError(true);
+      }
+    );
 
-    const openModal = (src: string, alt: string) => {
-        setModalImage({ src, alt });
-        setIsModalOpen(true);
-    };
+    return () => unsubscribe();
+  }, []);
 
-    const closeModal = () => {
-        setIsModalOpen(false);
-    };
-
-    return {
-        projects,
-        loading,
-        error,
-        isModalOpen,
-        modalImage,
-        openModal,
-        closeModal
-    };
+  return { projects, loading, error };
 };
 
 export default useProjects;

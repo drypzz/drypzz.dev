@@ -5,10 +5,31 @@ export async function sendContactEmail(formData: { name: string; email: string; 
     try {
         const serviceId = process.env.NEXT_PUBLIC_SERVICE_ID;
         const templateId = process.env.NEXT_PUBLIC_TEMPLATE_ID;
-        const userId = process.env.NEXT_PUBLIC_USER_ID;
+        const publicKey = process.env.NEXT_PUBLIC_PUBLIC_KEY;
+        const privateKey = process.env.NEXT_PUBLIC_PRIVATE_KEY;
 
-        if (!serviceId || !templateId || !userId) {
+        if (!serviceId || !templateId || !publicKey) {
             throw new Error("Credenciais do EmailJS não configuradas no servidor.");
+        }
+
+        const now = new Date();
+        const formattedHours = `${now.toLocaleTimeString('pt-BR', { hour: "2-digit", minute: "2-digit" })}h - ${now.toLocaleDateString('pt-BR')}`;
+
+        const payload: Record<string, unknown> = {
+            service_id: serviceId,
+            template_id: templateId,
+            user_id: publicKey,
+            template_params: {
+                from_name: formData.name,
+                email: formData.email,
+                message: formData.message,
+                hours: formattedHours,
+                year: now.getFullYear(),
+            },
+        };
+
+        if (privateKey) {
+            payload.accessToken = privateKey;
         }
 
         const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
@@ -16,22 +37,12 @@ export async function sendContactEmail(formData: { name: string; email: string; 
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-                service_id: serviceId,
-                template_id: templateId,
-                user_id: userId,
-                template_params: {
-                    from_name: formData.name,
-                    email: formData.email,
-                    message: formData.message,
-                    hours: `${new Date().toLocaleTimeString('pt-BR', { hour: "2-digit", minute: "2-digit" })}h - ${new Date().toLocaleDateString('pt-BR')}`,
-                    year: new Date().getFullYear(),
-                }
-            })
+            body: JSON.stringify(payload),
         });
 
         if (!response.ok) {
-            throw new Error('Falha ao comunicar com a API de email');
+            const errorText = await response.text();
+            throw new Error(`Falha ao comunicar com a API de email (${response.status}): ${errorText}`);
         }
 
         return { success: true };

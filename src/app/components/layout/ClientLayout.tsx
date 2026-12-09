@@ -1,29 +1,44 @@
 "use client";
 
 import React from "react";
-import dynamic from 'next/dynamic';
-import CosmicLights from "./effects/CosmicLights";
-import { useSeason } from "@/app/hooks/useSeason";
+import dynamic from "next/dynamic";
 
-const CosmicSnowfall = dynamic(() => import('./effects/CosmicSnowfall'), { ssr: false });
-const LiquidCursor = dynamic(() => import('./cursor/LiquidCursor'), { ssr: false });
+import CosmicLights from "./effects/CosmicLights";
+import NavigationProgress from "./NavigationProgress";
+import Spotlight from "../ui/Spotlight";
+import { useTheme } from "@/app/components/providers/ThemeProvider";
+
+const CosmicSnowfall = dynamic(() => import("./effects/CosmicSnowfall"), { ssr: false });
 
 const ClientLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const { isChristmas } = useSeason();
+  const { isChristmas } = useTheme();
 
-    return (
-        <div className="transition-colors duration-1000 min-h-screen">
-            <LiquidCursor />
-            {isChristmas && <CosmicSnowfall />}
-            <CosmicLights />
+  return (
+    <div className="relative min-h-screen min-h-[100svh]">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-fg focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-page"
+      >
+        Pular para o conteúdo
+      </a>
 
-            <div className="fixed inset-0 z-0 pointer-events-none opacity-[0.015] bg-noise" />
+      <NavigationProgress />
 
-            <main className="relative z-10 min-h-screen">
-                {children}
-            </main>
-        </div>
-    );
+      {isChristmas && <CosmicSnowfall />}
+      <CosmicLights />
+      <Spotlight />
+
+      <div
+        className="pointer-events-none fixed inset-0 z-0 bg-noise"
+        style={{ opacity: "var(--noise-opacity)" }}
+        aria-hidden="true"
+      />
+
+      <main id="content" tabIndex={-1} className="relative z-10 min-h-screen outline-none">
+        {children}
+      </main>
+    </div>
+  );
 };
 
 export default ClientLayout;

@@ -2,69 +2,414 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ------------------------------------------------------------------ */
+/* Design tokens — a quiet, editorial palette with one signal color.  */
+/* Every theme only redefines these variables.                        */
+/* ------------------------------------------------------------------ */
 :root {
-  --cursor-size: 20px;
+  --bg-rgb: 9 9 10;
+  --panel-rgb: 14 14 16;
+  --fg-rgb: 244 244 242;
+  --muted-rgb: 138 138 145;
+  --accent-rgb: 205 244 112;
+  --accent-2-rgb: 168 168 175;
+  --accent-3-rgb: 98 98 106;
+  --success-rgb: 74 222 128;
+  --glow-strength: 0.35;
+  --noise-opacity: 0.012;
 
-  /* TEMA PADRÃO (Deep Nebula) */
-  --electric-violet: #7c3aed; /* Roxo */
-  --neon-cyan: #06b6d4;     /* Ciano */
-  --bg-void: #030014;       /* Fundo Quase Preto */
-}
-
-.christmas-theme {
-  --electric-violet: #dc2626; /* Vermelho Noel (Substitui o Roxo) */
-  --neon-cyan: #10b981;     /* Verde Pinheiro (Substitui o Ciano) */
-}
-
-body {
-  color: #fff;
-  background: var(--bg-void);
-  overflow-x: hidden;
-  cursor: none;
+  color-scheme: dark;
 }
 
-a, button, input, textarea {
-  cursor: none!important;
+[data-theme="dark"] {
+  --bg-rgb: 6 6 7;
+  --panel-rgb: 11 11 12;
+  --fg-rgb: 250 250 250;
+  --muted-rgb: 145 145 152;
+  --accent-rgb: 250 250 250;
+  --accent-2-rgb: 160 160 168;
+  --accent-3-rgb: 110 110 118;
+  --success-rgb: 74 222 128;
+  --glow-strength: 0.18;
+  --noise-opacity: 0.01;
+
+  color-scheme: dark;
 }
 
-/* Scrollbar Minimalista que combina com o fundo */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent; /* Track transparente para não cortar o site */
-}
-::-webkit-scrollbar-thumb {
-  @apply bg-white/10 rounded-full hover:bg-electric-violet transition-colors;
+[data-theme="light"] {
+  --bg-rgb: 246 245 241;
+  --panel-rgb: 255 255 252;
+  --fg-rgb: 21 21 20;
+  --muted-rgb: 104 104 99;
+  --accent-rgb: 21 21 20;
+  --accent-2-rgb: 82 82 78;
+  --accent-3-rgb: 150 150 145;
+  --success-rgb: 22 163 74;
+  --glow-strength: 0.12;
+  --noise-opacity: 0.006;
+
+  color-scheme: light;
 }
 
-/* Utilitário para vidro consistente */
-@layer components {
-  .glass-panel {
-    @apply bg-white/5 backdrop-blur-md border border-white/5;
+[data-theme="ocean"] {
+  --bg-rgb: 5 14 18;
+  --panel-rgb: 9 22 27;
+  --fg-rgb: 236 247 247;
+  --muted-rgb: 134 163 168;
+  --accent-rgb: 94 234 212;
+  --accent-2-rgb: 125 211 252;
+  --accent-3-rgb: 56 189 248;
+  --success-rgb: 52 211 153;
+  --glow-strength: 0.4;
+  --noise-opacity: 0.012;
+
+  color-scheme: dark;
+}
+
+[data-theme="natal"] {
+  --bg-rgb: 6 16 12;
+  --panel-rgb: 10 25 18;
+  --fg-rgb: 246 249 247;
+  --muted-rgb: 158 181 168;
+  --accent-rgb: 231 188 96;
+  --accent-2-rgb: 225 29 72;
+  --accent-3-rgb: 52 211 153;
+  --success-rgb: 52 211 153;
+  --glow-strength: 0.4;
+  --noise-opacity: 0.012;
+
+  color-scheme: dark;
+}
+
+/* Admin screens keep the same ink look regardless of the public theme. */
+.theme-dark-scope {
+  --bg-rgb: 8 8 9;
+  --panel-rgb: 13 13 15;
+  --fg-rgb: 247 247 245;
+  --muted-rgb: 148 148 155;
+  --accent-rgb: 205 244 112;
+  --accent-2-rgb: 168 168 175;
+  --accent-3-rgb: 98 98 106;
+  --success-rgb: 74 222 128;
+  --glow-strength: 0.3;
+  --noise-opacity: 0.012;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    color: rgb(var(--fg-rgb));
+    background: rgb(var(--bg-rgb));
+    overflow-x: hidden;
+    @apply font-sans antialiased;
+    font-feature-settings: "ss01", "cv02", "cv03", "cv04";
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+
+  ::selection {
+    background: rgb(var(--accent-rgb) / 0.85);
+    color: rgb(var(--bg-rgb));
+  }
+
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid rgb(var(--accent-rgb) / 0.9);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /* Applied only while the real boot sequence is still running. */
+  .boot-lock,
+  .boot-lock body {
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 }
 
-@keyframes pulse-slow {
-  0%, 100% { opacity: 0.2; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(1.1); }
+@layer components {
+  /* Layout ---------------------------------------------------------- */
+  .container-page {
+    @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10;
+  }
+
+  .section-pad {
+    @apply py-20 md:py-28;
+  }
+
+  .rule {
+    @apply border-t border-fg/10;
+  }
+
+  /* Type ------------------------------------------------------------ */
+  .kicker {
+    @apply font-mono text-[10px] uppercase tracking-[0.24em] text-muted;
+  }
+
+  .display {
+    @apply font-semibold leading-[0.98] tracking-[-0.04em];
+  }
+
+  .eyebrow {
+    @apply font-mono text-[10px] uppercase tracking-[0.22em] text-muted;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-fg via-fg to-fg/60 bg-clip-text text-transparent;
+  }
+
+  .text-gradient-accent {
+    @apply bg-gradient-to-r from-fg via-fg to-fg/50 bg-clip-text text-transparent;
+  }
+
+  .link-underline {
+    @apply relative inline-flex items-center gap-1.5;
+  }
+
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    opacity: 0.25;
+    transform-origin: left;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  }
+
+  .link-underline:hover::after {
+    opacity: 0.9;
+    transform: scaleX(1.02);
+  }
+
+  /* Surfaces -------------------------------------------------------- */
+  .surface {
+    @apply rounded-2xl border border-fg/10 bg-panel;
+  }
+
+  .surface-quiet {
+    @apply rounded-2xl border border-fg/[0.07] bg-fg/[0.02];
+  }
+
+  .glass {
+    @apply border border-fg/10 bg-panel/80 backdrop-blur-xl;
+  }
+
+  .glass-strong {
+    @apply border border-fg/10 bg-panel/95 backdrop-blur-2xl;
+  }
+
+  .surface-card {
+    @apply relative overflow-hidden rounded-2xl border border-fg/10 bg-panel;
+  }
+
+  .surface-card .card-interactive,
+  .card-interactive {
+    @apply transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-fg/25;
+  }
+
+  .card-surface {
+    @apply relative overflow-hidden rounded-2xl border border-fg/10 bg-panel;
+  }
+
+  /* Controls -------------------------------------------------------- */
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-solid {
+    @apply btn bg-fg text-page hover:bg-fg/90;
+  }
+
+  .btn-outline {
+    @apply btn border border-fg/15 text-fg hover:border-fg/30 hover:bg-fg/[0.04];
+  }
+
+  .btn-ghost {
+    @apply btn text-muted hover:bg-fg/[0.05] hover:text-fg;
+  }
+
+  .icon-btn {
+    @apply grid h-9 w-9 shrink-0 place-items-center rounded-full border border-fg/15 text-muted transition-colors duration-200 hover:border-fg/25 hover:bg-fg/[0.05] hover:text-fg;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-fg/10 px-3 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-muted;
+  }
+
+  .field-label {
+    @apply mb-2 flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-fg/15 bg-fg/[0.02] px-4 py-3 text-sm text-fg transition-colors duration-200 placeholder:text-muted/45 focus:border-fg/30 focus:bg-fg/[0.04] focus:outline-none;
+  }
+
+  /* Decorative ------------------------------------------------------ */
+  .grid-lines {
+    background-image:
+      linear-gradient(to right, rgb(var(--fg-rgb) / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--fg-rgb) / 0.045) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(rgb(var(--fg-rgb) / 0.12) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .mask-fade {
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 72%);
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 72%);
+  }
+
+  .shimmer-line {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(var(--accent-rgb) / 0.45) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-lg bg-fg/[0.055];
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(var(--fg-rgb) / 0.07),
+      transparent
+    );
+    transform: translateX(-100%);
+    animation: skeleton-sweep 1.6s ease-in-out infinite;
+  }
+
+  /* Admin surface --------------------------------------------------- */
+  .admin-card {
+    @apply relative overflow-hidden rounded-2xl border border-fg/10 bg-panel;
+  }
+
+  .admin-label {
+    @apply font-mono text-[9px] uppercase tracking-[0.2em] text-muted;
+  }
+
+  .admin-input {
+    @apply w-full rounded-xl border border-fg/15 bg-fg/[0.02] px-4 py-3 text-sm text-fg placeholder:text-muted/40 transition-colors duration-200 focus:border-accent/50 focus:bg-fg/[0.04] focus:outline-none;
+  }
+
+  .admin-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-fg px-5 py-3 text-sm font-semibold text-page transition-all duration-200 hover:bg-fg/90 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .admin-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-fg/15 px-5 py-3 text-sm font-medium text-muted transition-all duration-200 hover:border-fg/25 hover:bg-fg/[0.04] hover:text-fg disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .admin-icon-btn {
+    @apply grid h-9 w-9 place-items-center rounded-xl border border-fg/15 text-muted transition-colors duration-200 hover:border-fg/25 hover:bg-fg/[0.05] hover:text-fg;
+  }
+
+  .admin-grid-bg {
+    background-image:
+      linear-gradient(to right, rgb(var(--fg-rgb) / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--fg-rgb) / 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
 }
 
-.animate-pulse-slow {
-  animation: pulse-slow 8s infinite ease-in-out;
+@keyframes skeleton-sweep {
+  100% {
+    transform: translateX(100%);
+  }
 }
 
-/* Gooey Cursor Filters */
-.cursor-wrapper {
+/* Scrollbar --------------------------------------------------------- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--fg-rgb) / 0.14);
+  border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--fg-rgb) / 0.28);
+  background-clip: padding-box;
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--fg-rgb) / 0.16) transparent;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ambient light used by the page background */
+.ambient-blob {
+  background: radial-gradient(circle at center, var(--blob-color) 0%, transparent 70%);
+  filter: blur(30px);
+  will-change: transform;
+}
+
+.cursor-ring {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 1px solid rgb(var(--fg-rgb) / 0.7);
   pointer-events: none;
   z-index: 9999;
-  mix-blend-mode: exclusion; 
-  filter: url('#liquid-goo'); 
+  mix-blend-mode: difference;
+  transform: translate3d(-50%, -50%, 0);
+  transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease;
 }
 
-@media (hover: none) {
-  .cursor-wrapper, .custom-cursor-core { display: none !important; }
-  body { cursor: auto; }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,100 +1,112 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
-import { FaGithub, FaLinkedin, FaArrowUp, FaInstagram, FaFacebook } from "react-icons/fa";
+import { FiArrowUp, FiGithub, FiInstagram, FiLinkedin } from "react-icons/fi";
+
+const SOCIALS = [
+  { name: "GitHub", url: "https://github.com/drypzz", icon: <FiGithub size={15} /> },
+  { name: "LinkedIn", url: "https://www.linkedin.com/in/gustavoaap/", icon: <FiLinkedin size={15} /> },
+  { name: "Instagram", url: "https://www.instagram.com/_gustavoaap", icon: <FiInstagram size={15} /> },
+];
+
+const LINKS = [
+  { label: "Início", href: "#home" },
+  { label: "Sobre", href: "#about" },
+  { label: "Stack", href: "#techs" },
+  { label: "Projetos", href: "#projects" },
+  { label: "Contato", href: "#contact" },
+];
 
 const ModernFooter = () => {
+  const currentYear = new Date().getFullYear();
 
-    const currentYear = new Date().getFullYear();
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
-    const scrollToTop = () => {
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
-    };
+  return (
+    <footer className="relative overflow-hidden border-t border-fg/10">
+      <div className="container-page relative z-10 pt-14">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3 lg:gap-14">
+          <div className="lg:col-span-2">
+            <a href="#home" className="inline-flex items-center gap-2.5" aria-label="Drypzz — início">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-fg text-[13px] font-bold text-page">
+                D
+              </span>
+              <span className="font-mono text-[13px] font-medium tracking-tight text-fg">
+                drypzz<span className="text-muted">.dev</span>
+              </span>
+            </a>
 
-    const socialLinks = [
-        { name: "GitHub", url: "https://github.com/drypzz", icon: <FaGithub /> },
-        { name: "LinkedIn", url: "https://www.linkedin.com/in/gustavoaap/", icon: <FaLinkedin /> },
-        { name: "Instagram", url: "https://www.instagram.com/_gustavoaap", icon: <FaInstagram /> },
-        { name: "Facebook", url: "https://www.facebook.com/igustavoaap", icon: <FaFacebook /> },
-    ];
+            <p className="mt-5 text-sm leading-relaxed text-muted">
+              Joinville - SC
+            </p>
 
-    return (
-        <footer className="relative pt-20 pb-10 overflow-hidden border-t border-white/5">
-
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-electric-violet/5 blur-[120px] rounded-full pointer-events-none hidden md:block" />
-
-            <div className="w-full max-w-[1400px] mx-auto px-6 md:px-12 lg:px-20 relative z-10">
-
-                <div className="flex flex-col md:flex-row justify-between items-start gap-12 mb-16">
-
-                    <div className="max-w-lg">
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            className="mb-6"
-                        >
-                            <h2 className="text-2xl font-bold font-sans text-white tracking-tight mb-6">
-                                DRYPZZ DEV
-                            </h2>
-
-                            <div className="relative pl-4 border-l-2 border-electric-violet/50">
-                                <p className="text-lg text-gray-300 font-serif italic leading-relaxed mb-2">
-                                    "A vida é uma aventura ousada ou nada..."
-                                </p>
-                                <footer className="text-xs font-mono text-neon-cyan uppercase tracking-widest opacity-80">
-                                    — Helen Keller
-                                </footer>
-                            </div>
-                        </motion.div>
-                    </div>
-
-                    <div className="flex flex-col gap-4">
-                        <span className="font-mono text-neon-cyan text-xs uppercase tracking-widest">
-                            // Connect
-                        </span>
-                        <div className="flex gap-4">
-                            {socialLinks.map((link) => (
-                                <motion.a
-                                    key={link.name}
-                                    href={link.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    whileHover={{ y: -3, color: "#fff" }}
-                                    className="w-12 h-12 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-gray-400 hover:bg-electric-violet hover:border-electric-violet hover:text-white transition-all duration-300 shadow-lg"
-                                    aria-label={link.name}
-                                >
-                                    <span className="text-xl">{link.icon}</span>
-                                </motion.a>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-
-                    <p className="text-xs font-mono text-gray-600 text-center md:text-left">
-                        2026 - {currentYear} © Todos os direitos reservados.
-                    </p>
-
-                    <motion.button
-                        onClick={scrollToTop}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        className="group flex items-center gap-2 px-5 py-2 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all"
-                    >
-                        <span className="text-xs font-mono text-gray-400 group-hover:text-white uppercase tracking-wider">Voltar ao topo</span>
-                        <FaArrowUp className="text-electric-violet group-hover:-translate-y-1 transition-transform" size={12} />
-                    </motion.button>
-                </div>
-
+            <div className="mt-6 flex items-center gap-1.5">
+              {SOCIALS.map((social) => (
+                <a
+                  key={social.name}
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.name}
+                  className="icon-btn h-8 w-8"
+                >
+                  {social.icon}
+                </a>
+              ))}
             </div>
-        </footer>
-    );
+          </div>
+
+          <div>
+            <p className="kicker text-muted/60">Navegação</p>
+            <nav aria-label="Navegação do rodapé" className="mt-4 flex flex-col gap-2.5">
+              {LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="w-fit text-sm text-muted transition-colors hover:text-fg"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+
+        </div>
+
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-fg/10 py-6 md:flex-row">
+          <p className="text-center font-mono text-[9px] uppercase tracking-[0.14em] text-muted/50 md:text-left">
+            © 2024 · {currentYear}
+          </p>
+
+          <div className="flex items-center gap-5">
+
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="group inline-flex items-center gap-2 rounded-full border border-fg/15 px-4 py-2 transition-colors hover:border-fg/25"
+            >
+              <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted group-hover:text-fg">
+                Topo
+              </span>
+              <FiArrowUp
+                size={11}
+                className="text-muted transition-transform group-hover:-translate-y-0.5 group-hover:text-fg"
+              />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none relative -mb-5 select-none overflow-hidden text-center text-[22vw] font-bold leading-none tracking-[-0.07em] text-fg/[0.022] md:-mb-14"
+      >
+        DRYPZZ
+      </div>
+    </footer>
+  );
 };
 
 export default ModernFooter;

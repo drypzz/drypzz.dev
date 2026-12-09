@@ -1,170 +1,157 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-
+import React from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { FiArrowDown, FiArrowUpRight, FiGithub, FiLinkedin, FiMapPin } from "react-icons/fi";
 
-import { FaGithub, FaLinkedin, FaArrowDown, FaCode, FaHeadset } from "react-icons/fa";
+import Reveal from "../../ui/Reveal";
+import RotatingText from "../../ui/RotatingText";
+import TechMarquee from "../../ui/TechMarquee";
 
-import Typewriter from "../../common/typewriter";
+const ROLES = ["Full-Stack Developer", "Bitrix24 Specialist"];
 
 const ModernHero = () => {
-    const [isMobile, setIsMobile] = useState(false);
+  return (
+    <section
+      id="home"
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden pb-10 pt-28 md:pt-32"
+    >
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="grid-lines mask-fade absolute inset-0 opacity-70" />
+        <div className="absolute left-1/2 top-0 h-[420px] w-[820px] max-w-[150vw] -translate-x-1/2 rounded-full bg-accent/[0.055] blur-[120px]" />
+      </div>
 
-    useEffect(() => {
-        const checkMobile = () => setIsMobile(window.innerWidth < 768);
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-        return () => window.removeEventListener('resize', checkMobile);
-    }, []);
+      <div className="container-page relative z-10">
+        <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
+          <div>
+            <Reveal>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="inline-flex items-center gap-2 rounded-full border border-fg/15 px-3 py-1">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
+                  </span>
+                  <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-fg/80">
+                    Disponível para projetos
+                  </span>
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+                  Portfólio · 2026
+                </span>
+              </div>
+            </Reveal>
 
-    const scrollToSection = (id: string) => {
-        const element = document.getElementById(id);
-        if (element) {
-            element.scrollIntoView({ behavior: "smooth" });
-        }
-    };
+            <Reveal delay={0.06}>
+              <p className="mt-9 font-mono text-[11px] uppercase tracking-[0.24em] text-muted">
+                Gustavo Palmeira <span className="text-fg/30">/</span>{" "}
+                <span className="text-fg">Drypzz</span>
+              </p>
+            </Reveal>
 
-    return (
-        <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 pb-10">
+            <Reveal delay={0.1}>
+              <h1 className="display mt-5 text-balance text-[2.65rem] text-fg sm:text-6xl lg:text-[4.4rem] xl:text-[4.9rem]">
+                I{"\'"}m
+                <br />
+                <span className="text-muted">DRYPZZ</span>
+              </h1>
+            </Reveal>
 
-            <div className="absolute top-0 left-[-10%] w-[500px] h-[500px] bg-electric-violet/20 blur-[120px] rounded-full pointer-events-none mix-blend-screen md:animate-pulse-slow hidden md:block" />
-            <div className="absolute bottom-0 right-[-10%] w-[500px] h-[500px] bg-neon-cyan/10 blur-[120px] rounded-full pointer-events-none mix-blend-screen hidden md:block" />
+            <Reveal delay={0.16}>
+              <div className="mt-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+                <span className="h-px w-6 bg-fg/25" />
+                <RotatingText words={ROLES} className="min-w-[13.5rem] justify-start" />
+              </div>
+            </Reveal>
 
-            <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] opacity-20 pointer-events-none"></div>
+            <Reveal delay={0.26}>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <a href="#projects" className="btn-solid group">
+                  Ver projetos
+                  <FiArrowDown className="transition-transform duration-200 group-hover:translate-y-0.5" />
+                </a>
+                <a href="#contact" className="btn-outline group">
+                  Falar comigo
+                  <FiArrowUpRight className="text-muted transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" />
+                </a>
+              </div>
+            </Reveal>
 
-            <div className="w-full max-w-[1400px] mx-auto px-6 md:px-12 lg:px-20 relative z-10">
-                <div className="flex flex-col-reverse lg:flex-row items-center justify-between gap-12 lg:gap-20">
+            <Reveal delay={0.32}>
+              <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-fg/10 pt-5">
+                <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                  <FiMapPin size={11} />
+                  Brasil · Joinville
+                </p>
 
-                    <div className="flex-1 text-center lg:text-left">
-                        <motion.div
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: 0.2 }}
-                            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-neon-cyan font-mono text-xs uppercase tracking-widest mb-6"
-                        >
-                            <span className="w-2 h-2 bg-neon-cyan rounded-full animate-pulse" />
-                            System Online
-                        </motion.div>
+                <span className="hidden h-3 w-px bg-fg/15 sm:block" />
 
-                        <motion.h1
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.3 }}
-                            className="text-5xl sm:text-6xl md:text-8xl font-bold font-sans tracking-tighter mb-4 min-h-[1.1em] w-full md:w-auto whitespace-nowrap flex flex-col md:block items-center md:items-start"
-                        >
-                            <span className="text-white inline-block mr-0 md:mr-4">I am</span>
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-violet via-white to-neon-cyan inline-block w-[8ch] text-center md:text-left align-bottom">
-                                <Typewriter text='"DRYPZZ"' delay={0.5} />
-                            </span>
-                        </motion.h1>
-
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 0.5 }}
-                            className="flex flex-col md:flex-row items-center lg:items-start gap-3 md:gap-6 text-gray-400 font-mono text-sm md:text-base mb-8 justify-center lg:justify-start"
-                        >
-                            <span className="flex items-center gap-2">
-                                <span className="text-lg">💼</span>
-                                Support Analyst at Zopu
-                            </span>
-                            <span className="hidden md:block w-1.5 h-1.5 bg-gray-600 rounded-full" />
-                            <span className="flex items-center gap-2">
-                                <FaCode className="text-neon-cyan text-lg" />
-                                Full-Stack Developer
-                            </span>
-                        </motion.div>
-
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.6 }}
-                            className="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start"
-                        >
-                            <button
-                                onClick={() => scrollToSection('projects')}
-                                className="w-full sm:w-auto px-8 py-4 bg-white text-black font-bold font-sans uppercase tracking-widest hover:bg-electric-violet hover:text-white transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_40px_rgba(124,58,237,0.5)] rounded-xl flex items-center justify-center gap-2 group whitespace-nowrap"
-                            >
-                                Explorar Projetos
-                                <FaArrowDown className="group-hover:translate-y-1 transition-transform" />
-                            </button>
-
-                            <button
-                                onClick={() => scrollToSection('contact')}
-                                className="w-full sm:w-auto px-8 py-4 bg-transparent border border-white/20 text-white font-mono text-xs uppercase tracking-widest hover:bg-white/5 hover:border-white transition-all rounded-xl flex items-center justify-center gap-2 whitespace-nowrap"
-                            >
-                                <FaHeadset /> Entrar em Contato
-                            </button>
-                        </motion.div>
-
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 0.8 }}
-                            className="mt-12 flex items-center gap-6 justify-center lg:justify-start opacity-60"
-                        >
-                            <a href="https://github.com/drypzz" target="_blank" className="hover:text-electric-violet transition-colors"><FaGithub size={24} /></a>
-                            <a href="https://www.linkedin.com/in/gustavoaap/" target="_blank" className="hover:text-neon-cyan transition-colors"><FaLinkedin size={24} /></a>
-                        </motion.div>
-                    </div>
-
-                    <div className="flex-1 flex justify-center lg:justify-end relative">
-
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.8 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ duration: 0.8 }}
-                            className="relative w-72 h-72 md:w-96 md:h-96"
-                        >
-                            <motion.div
-                                animate={isMobile ? {} : { rotate: 360 }}
-                                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                                className="absolute inset-[-20px] border border-white/10 rounded-full border-dashed will-change-transform"
-                            />
-
-                            <motion.div
-                                animate={isMobile ? {} : { rotate: -360 }}
-                                transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-                                className="absolute inset-[-10px] border border-electric-violet/30 rounded-full border-t-transparent border-l-transparent will-change-transform"
-                            />
-
-                            <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-white/5 shadow-[0_0_60px_rgba(124,58,237,0.3)] z-10 group">
-                                <div className="absolute inset-0 bg-electric-violet/20 mix-blend-overlay z-20 group-hover:bg-transparent transition-colors duration-500" />
-                                <Image
-                                    src="/me.jpg"
-                                    alt="DRYPZZ Profile"
-                                    fill
-                                    sizes="(max-width: 768px) 100vw, 50vw"
-                                    className="object-cover scale-110 group-hover:scale-100 transition-transform duration-700"
-                                    priority
-                                />
-                            </div>
-
-                            <motion.div
-                                animate={{ y: [0, -15, 0] }}
-                                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                                className="absolute -bottom-6 -left-6 bg-[#030014]/80 backdrop-blur-md border border-white/10 px-4 py-2 rounded-lg shadow-xl z-30 will-change-transform"
-                            >
-                                <span className="text-xs font-mono text-neon-cyan">Bitrix24 Junior</span>
-                            </motion.div>
-
-                            <motion.div
-                                animate={{ y: [0, 15, 0] }}
-                                transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-                                className="absolute -top-6 -right-6 bg-[#030014]/80 backdrop-blur-md border border-white/10 px-4 py-2 rounded-lg shadow-xl z-30 will-change-transform"
-                            >
-                                <span className="text-xs font-mono text-electric-violet">React / Next.js</span>
-                            </motion.div>
-
-                        </motion.div>
-                    </div>
-
+                <div className="flex items-center gap-1.5">
+                  <a
+                    href="https://github.com/drypzz"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub de Gustavo Palmeira"
+                    className="icon-btn h-8 w-8"
+                  >
+                    <FiGithub size={14} />
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/gustavoaap/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn de Gustavo Palmeira"
+                    className="icon-btn h-8 w-8"
+                  >
+                    <FiLinkedin size={14} />
+                  </a>
                 </div>
+              </div>
+            </Reveal>
+          </div>
+
+          <Reveal delay={0.14} y={26} className="relative mx-auto w-full max-w-[380px]">
+            <div className="relative">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-3 rounded-[2rem] border border-fg/[0.07]"
+              />
+
+              <div className="relative overflow-hidden rounded-2xl border border-fg/10 bg-panel p-2">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-page">
+                  <Image
+                    id="hero-portrait"
+                    src="/me.jpg"
+                    alt="Retrato de Gustavo Palmeira, desenvolvedor conhecido como Drypzz"
+                    fill
+                    sizes="(max-width: 768px) 90vw, 380px"
+                    className="object-cover grayscale-[15%] transition-all duration-700 hover:scale-[1.02] hover:grayscale-0"
+                    priority
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
+
+                  <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium tracking-tight text-white">Gustavo Palmeira</p>
+                      <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white/60">
+                        Analista de Suporte Bitrix24
+                      </p>
+                    </div>
+                    <span className="rounded-full border border-white/20 bg-black/30 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white/80 backdrop-blur-md">
+                      v5
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
-        </section>
-    );
+          </Reveal>
+        </div>
+
+        <div className="mt-16 md:mt-20">
+          <TechMarquee />
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default ModernHero;
