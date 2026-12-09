@@ -70,7 +70,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Gustavo Palmeira — Desenvolvedor Full-Stack",
     description:
-      "Desenvolvedor Full-Stack & Especialista Bitrix24. Construindo software rápido, acessível e bonito.",
+      "Desenvolvedor Full-Stack & Especialista Bitrix24",
     siteName: "Drypzz Portfolio",
     type: "website",
     url: siteUrl,
