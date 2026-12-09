@@ -9,7 +9,7 @@
  * a per-request app instance) for a single counter write.
  */
 
-const TARGET_PROJECT_TITLE = "DRYPZZ DEV (v4)";
+const TARGET_PROJECT_TITLE = "DRYPZZ DEV (v5)";
 
 interface ProjectRecord {
   title?: string;
