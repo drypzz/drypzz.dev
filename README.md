@@ -57,8 +57,8 @@ A **v5.0** do portfólio foi projetada com uma interface monocromática escura, 
 
 ```bash
 # 1. Clone o repositório
-git clone [https://github.com/drypzz/portfolio.git](https://github.com/drypzz/portfolio.git)
-cd portfolio
+git clone git@github.com:drypzz/drypzz.dev.git
+cd drypzz.dev
 
 # 2. Instale as dependências
 npm install
