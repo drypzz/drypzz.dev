@@ -204,9 +204,9 @@ const buildCookieOptions = () => {
 
 export async function createSession(idToken: string): Promise<CreateSessionResult> {
   try {
-    if (!process.env.SESSION_SECRET && process.env.NODE_ENV === "production") {
+    if (!process.env.NEXT_PUBLIC_SESSION_SECRET && process.env.NODE_ENV === "production") {
       console.error(
-        "[auth] SESSION_SECRET is missing. Set it in the deployment environment."
+        "[auth] NEXT_PUBLIC_SESSION_SECRET is missing. Set it in the deployment environment."
       );
       return { ok: false, error: "config" };
     }

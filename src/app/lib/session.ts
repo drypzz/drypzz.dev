@@ -24,13 +24,13 @@ const decoder = new TextDecoder();
 /**
  * Development-only fallback so a stale or missing `.env` does not block local
  * login. It is shared by the middleware and server actions (same constant), but
- * production always requires the real `SESSION_SECRET`.
+ * production always requires the real `NEXT_PUBLIC_SESSION_SECRET`.
  */
 const DEV_FALLBACK_SECRET =
   "636a9dc93b0400534041e3d05ebdaf693de752920f81cc13d58c6b6147375b68";
 
 const getSecret = () =>
-  process.env.SESSION_SECRET ||
+  process.env.NEXT_PUBLIC_SESSION_SECRET ||
   (process.env.NODE_ENV !== "production" ? DEV_FALLBACK_SECRET : "");
 
 const toBase64Url = (bytes: Uint8Array) => {
@@ -61,7 +61,7 @@ export async function signSession(payload: SessionPayload): Promise<string> {
   const secret = getSecret();
 
   if (!secret) {
-    throw new Error("SESSION_SECRET is not configured.");
+    throw new Error("NEXT_PUBLIC_SESSION_SECRET is not configured.");
   }
 
   const body = toBase64Url(encoder.encode(JSON.stringify(payload)));
