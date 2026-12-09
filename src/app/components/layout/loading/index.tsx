@@ -46,7 +46,7 @@ const Loading: React.FC<LoadingProps> = ({ fullScreen = true, text = "Carregando
       </div>
 
       <p className="mt-8 font-mono text-[9px] uppercase tracking-[0.24em] text-muted/35">
-        drypzz.dev
+        drypzz.me
       </p>
     </div>
   );

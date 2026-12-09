@@ -144,6 +144,7 @@
 }
 
 @layer components {
+
   /* Layout ---------------------------------------------------------- */
   .container-page {
     @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10;
@@ -269,6 +270,7 @@
       linear-gradient(to right, rgb(var(--fg-rgb) / 0.045) 1px, transparent 1px),
       linear-gradient(to bottom, rgb(var(--fg-rgb) / 0.045) 1px, transparent 1px);
     background-size: 64px 64px;
+    will-change: background-position;
   }
 
   .dot-grid {
@@ -281,13 +283,20 @@
     mask-image: radial-gradient(ellipse at center, black 30%, transparent 72%);
   }
 
+  .mask-fade-global {
+    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 35%,
+        black 35%,
+        transparent 100%);
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 35%,
+        black 35%,
+        transparent 100%);
+  }
+
   .shimmer-line {
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgb(var(--accent-rgb) / 0.45) 50%,
-      transparent 100%
-    );
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgb(var(--accent-rgb) / 0.45) 50%,
+        transparent 100%);
     background-size: 200% 100%;
     @apply animate-shimmer;
   }
@@ -300,12 +309,10 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgb(var(--fg-rgb) / 0.07),
-      transparent
-    );
+    background: linear-gradient(90deg,
+        transparent,
+        rgb(var(--fg-rgb) / 0.07),
+        transparent);
     transform: translateX(-100%);
     animation: skeleton-sweep 1.6s ease-in-out infinite;
   }
@@ -354,15 +361,18 @@
   width: 10px;
   height: 10px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background: rgb(var(--fg-rgb) / 0.14);
   border-radius: 9999px;
   border: 3px solid transparent;
   background-clip: padding-box;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: rgb(var(--fg-rgb) / 0.28);
   background-clip: padding-box;
@@ -377,6 +387,7 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -404,6 +415,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

@@ -143,9 +143,11 @@ export async function verifyFirebaseIdToken(
   const publicKey = createPublicKey(certificate);
   const valid = verifySignature(
     "RSA-SHA256",
-    Buffer.from(`${rawHeader}.${rawPayload}`),
+    Uint8Array.from(Buffer.from(`${rawHeader}.${rawPayload}`)),
     publicKey,
-    Buffer.from(rawSignature.replace(/-/g, "+").replace(/_/g, "/"), "base64")
+    Uint8Array.from(
+      Buffer.from(rawSignature.replace(/-/g, "+").replace(/_/g, "/"), "base64")
+    )
   );
 
   if (!valid) {
